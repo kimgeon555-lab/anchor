@@ -1,0 +1,19 @@
+# Build output — hundreds of megabytes, rebuilt from source every time.
+/dist/
+/node_modules/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+
+# Anchor's own data, if Anchor is ever pointed at its own folder.
+/.anchor/
+
+# Local editor and OS noise.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Never commit secrets or machine-specific settings.
+.env
+.env.local

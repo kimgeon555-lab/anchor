@@ -1,0 +1,80 @@
+/*
+ * tokens.css — the single source of truth for every visual value in Anchor.
+ * No other file in this codebase may contain a color literal.
+ */
+
+:root {
+  /* --- Surfaces: four steps. Depth comes from lightness + 1px hairlines. --- */
+  --bg-base: #0d0e0f;
+  --bg-sidebar: #131415;
+  --bg-panel: #1a1b1d;
+  --bg-float: #232528;
+  --border: #2a2c30;
+
+  /* --- Text --- */
+  --text-1: #e2e3e5;
+  --text-2: #9ba1a6;
+  /* Spec proposed #6b7178, but that measures 3.74:1 on --bg-sidebar and fails
+     the 4.5:1 gate. Lightened until it passes against all four surfaces:
+     sidebar 5.49:1 · panel 5.13:1 · float 4.58:1 · base 5.76:1 */
+  --text-3: #868d95;
+
+  /* --- Semantic color. Pass, fail, no-data, selected. Nothing else. --- */
+  --pass: #3fb950;
+  --fail: #f85149;
+  --neutral: #6b7178;
+  --accent: #4a9eff;
+
+  /* Translucent variants, derived from the same hues, for fills and rings. */
+  --pass-dim: rgba(63, 185, 80, 0.14);
+  --fail-dim: rgba(248, 81, 73, 0.14);
+  /* Word-level emphasis inside an already-tinted diff line. */
+  --pass-word: rgba(63, 185, 80, 0.28);
+  --fail-word: rgba(248, 81, 73, 0.28);
+  --accent-dim: rgba(74, 158, 255, 0.16);
+  --accent-ring: rgba(74, 158, 255, 0.5);
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  /* --- Type --- */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --fs-header: 14px;
+  --fs-base: 13px;
+  --fs-meta: 11px;
+
+  --fw-normal: 400;
+  --fw-medium: 500;
+
+  --lh-tight: 1.3;
+  --lh-base: 1.5;
+  --lh-code: 1.55;
+
+  /* --- Geometry: 4px grid, 4px radius, 1px borders. One value each. --- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 28px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  --radius: 4px;
+  --bw: 1px;
+
+  /* --- Layout skeleton --- */
+  --rail-w: 48px;
+  --sidebar-w: 240px;
+  --inspector-w: 300px;
+  --row-h: 24px;
+  --dot: 6px;
+  --timeline-dot: 9px;
+
+  /* --- Motion --- */
+  --t-fast: 90ms;
+  --t-base: 140ms;
+}
