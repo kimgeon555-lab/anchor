@@ -532,26 +532,36 @@ fn execute(
     }
 
     // Flaky: the same command on the same commit disagreeing with itself.
-    let flaky = state
-        .with_db(|conn| {
-            let Some(sha) = commit_sha.as_ref() else {
-                return Ok(false);
-            };
-            let prev: Option<(i64, i64)> = conn
-                .query_row(
-                    "SELECT passed, failed FROM test_runs
-                     WHERE command = ?1 AND commit_sha = ?2
-                     ORDER BY created_at DESC LIMIT 1",
-                    params![command, sha],
-                    |r| Ok((r.get(0)?, r.get(1)?)),
-                )
-                .optional()?;
-            Ok(match prev {
-                Some((p, f)) => p != parsed.passed || f != parsed.failed,
-                None => false,
+    //
+    // Only runs with known counts can disagree. A run whose output no parser
+    // recognised stores 0/0 or 0/1 as a placeholder — that is "the suite did
+    // not report", not a verdict, and comparing against it manufactures
+    // flakiness out of a misconfigured command. The common path is exactly
+    // that: the test command is wrong, the user fixes it, and the first real
+    // result gets branded flaky. A false flaky is expensive — it outranks
+    // pass and fail in `status_of`, and `context.rs` drops flaky runs from the
+    // CLAUDE.md block, so a genuine failure silently stops reaching the agent.
+    let flaky = parsed.counts_known
+        && state
+            .with_db(|conn| {
+                let Some(sha) = commit_sha.as_ref() else {
+                    return Ok(false);
+                };
+                let prev: Option<(i64, i64)> = conn
+                    .query_row(
+                        "SELECT passed, failed FROM test_runs
+                         WHERE command = ?1 AND commit_sha = ?2 AND counts_known = 1
+                         ORDER BY created_at DESC LIMIT 1",
+                        params![command, sha],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()?;
+                Ok(match prev {
+                    Some((p, f)) => p != parsed.passed || f != parsed.failed,
+                    None => false,
+                })
             })
-        })
-        .unwrap_or(false);
+            .unwrap_or(false);
 
     let names = serde_json::to_string(&parsed.failed_names).unwrap_or_else(|_| "[]".into());
 
