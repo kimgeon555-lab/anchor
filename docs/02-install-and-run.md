@@ -32,15 +32,38 @@ Later runs start in seconds because the build is cached.
 This is a **development build**. It stays running in your terminal, and editing
 anything under `src-tauri/` recompiles and restarts the window automatically.
 
+## Install the packaged app instead
+
+If you don't want a toolchain at all, download the `.msi` from
+[Releases](https://github.com/kimgeon555-lab/anchor/releases/latest). It
+installs to `C:\Program Files\Anchor\anchor.exe`.
+
+Windows will warn you that the publisher is unknown, because the installer is
+not code-signed. **More info → Run anyway**, or build from source if you'd
+rather not take that on trust.
+
 ## Build a standalone app
 
 ```bash
 npm run app:build
 ```
 
-This produces an installer and a standalone `.exe` under
-`src-tauri/target/release/`. It takes considerably longer than the dev build
-because it compiles with optimisation and link-time optimisation.
+This produces:
+
+| What | Where |
+|---|---|
+| Installer | `src-tauri/target/release/bundle/msi/Anchor_<version>_x64_en-US.msi` |
+| Standalone binary | `src-tauri/target/release/anchor.exe` |
+
+It takes considerably longer than the dev build because it compiles with
+optimisation and link-time optimisation.
+
+## Anchor is not on your PATH
+
+Neither the installer nor the build adds `anchor` to your PATH, so `anchor
+serve` on its own will not resolve. Use the full path to the binary — Settings →
+**Claude Code connection** shows the correct line for your machine with a copy
+button, and `anchor.exe --help` prints its own location.
 
 ## Where Anchor keeps its own settings
 

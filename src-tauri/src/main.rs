@@ -46,8 +46,15 @@ fn main() {
 }
 
 fn print_help() {
+    // Installing Anchor does not put it on PATH, so printing a bare `anchor`
+    // hands the reader a command that cannot work. Show the path this very
+    // binary was launched from — it is always correct, wherever it lives.
+    let exe = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|_| "anchor".into());
+
     println!(
-        "anchor {}
+        "anchor {version}
 
 Local history and comparison for AI coding agents.
 
@@ -57,9 +64,13 @@ USAGE:
   anchor split --prompt <task> [--n 3]    Create N attempt lanes for one task
        [--project <path>] [--cleanup <task_id>]
 
+Anchor is not added to your PATH, so use its full path. This binary is at:
+  {exe}
+
 Connect to Claude Code:
-  claude mcp add anchor -- anchor serve --project <path>
+  claude mcp add anchor -- \"{exe}\" serve --project <path>
 ",
-        env!("CARGO_PKG_VERSION")
+        version = env!("CARGO_PKG_VERSION"),
+        exe = exe
     );
 }

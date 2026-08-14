@@ -6,6 +6,22 @@ suite, not by reading diffs.
 
 Everything is local. No accounts, no cloud, no telemetry.
 
+## Download
+
+**[Download for Windows →](https://github.com/kimgeon555-lab/anchor/releases/latest)**
+(`Anchor_0.1.0_x64_en-US.msi`, 7 MB)
+
+Double-click the `.msi` and it installs to `C:\Program Files\Anchor\`.
+
+Windows will show **"Windows protected your PC"** the first time. That is
+because the installer is not code-signed — a signing certificate costs several
+hundred dollars a year, and this is a free project. Click **More info** →
+**Run anyway**. If you would rather not, build from source instead; the
+instructions are below and the result is identical.
+
+Windows only for now. The code is cross-platform but macOS and Linux have not
+been built or tested, so there is nothing honest to hand you yet.
+
 ## The problem
 
 You ask an agent to fix a bug. It fixes it. You ask again in a fresh session and
@@ -24,20 +40,9 @@ attempt 3   5 passed  1 failed   test_tz_rollover
 No model decides pass or fail. That verdict is your test runner's exit code and
 output, recorded as a fact.
 
-## Install
-
-Needs Node 18+, Rust (stable), a C toolchain, and `git` on your PATH.
-
-```bash
-npm install && npm run app
-```
-
-The first build compiles a few hundred crates and takes a few minutes. For a
-standalone binary: `npm run app:build`.
-
 ## Open a project
 
-Point Anchor at any git repository. On first open it reads:
+Launch Anchor and point it at any git repository. On first open it reads:
 
 - your git history (last 90 days), and
 - Claude Code session transcripts for that folder, if you have any.
@@ -52,12 +57,25 @@ says that too rather than pretending to be sure.
 Anchor's tools reach Claude Code over MCP. Claude Code **starts the server
 itself**, so Anchor does not need to be open for the tools to work.
 
-```bash
-claude mcp add anchor -- anchor serve --project /path/to/your/project
+**Anchor is not added to your PATH.** Typing `anchor serve` will not work — you
+need the full path to the binary. The easy way is to let Anchor write the line
+for you:
+
+> **Settings → Claude Code connection → Copy**
+
+That gives you something like:
+
+```
+claude mcp add anchor -- "C:\Program Files\Anchor\anchor.exe" serve --project "C:\path\to\your\project"
 ```
 
-Settings → *Claude Code connection* shows this line filled in for your project,
-with a copy button. Verify it with `claude mcp list` — you want `✔ Connected`.
+Paste it into a terminal and run it. Then check it worked:
+
+```bash
+claude mcp list
+```
+
+You want to see `anchor: ✔ Connected`.
 
 Once connected, Claude can call:
 
@@ -76,10 +94,12 @@ Claude can recommend a winner; you merge it.
 configured and confirmed, so a model cannot talk Anchor into running something
 else.
 
-## Run your first split test
+## Run a split test
+
+Using the full path again — substitute wherever your copy lives:
 
 ```bash
-anchor split --prompt "freeze the streak when a day is missed" --n 3
+"C:\Program Files\Anchor\anchor.exe" split --prompt "freeze the streak when a day is missed" --n 3
 ```
 
 That creates three branches, one worktree per lane, and prints the exact
@@ -93,7 +113,7 @@ merges without you saying so.
 Clean up the losers once you've decided:
 
 ```bash
-anchor split --cleanup <task_id> --yes
+"C:\Program Files\Anchor\anchor.exe" split --cleanup <task_id> --yes
 ```
 
 ## What it writes
@@ -111,13 +131,39 @@ preserved byte for byte.
 To be precise about what that achieves: it is a text file the agent reads. It
 does not train or change the model, and it does not guarantee better output.
 
+## Build from source
+
+Needs Node 18+, Rust (stable), a C toolchain (on Windows: Visual Studio Build
+Tools with "Desktop development with C++"), and `git` on your PATH.
+
+```bash
+git clone https://github.com/kimgeon555-lab/anchor.git
+cd anchor
+npm install
+npm run app
+```
+
+The first build compiles a few hundred crates and takes several minutes. That
+gives you a development build that reloads as you edit.
+
+To produce the installer yourself:
+
+```bash
+npm run app:build
+```
+
+The `.msi` lands in `src-tauri/target/release/bundle/msi/`, and a standalone
+`anchor.exe` in `src-tauri/target/release/`. Both the app and the CLI are that
+one binary.
+
 ## Honest status
 
 Version 0.1. It works, and it has been used on real projects — but it is new,
 and you should know its edges:
 
-- **Built and tested on Windows 11.** The code is cross-platform and should
-  build on macOS and Linux, but neither has been tested or packaged.
+- **Windows only, in practice.** Built and tested on Windows 11. Nothing else
+  has been packaged or verified.
+- **Not code-signed**, so Windows will warn you on first run.
 - **Claude Code is the only agent** whose transcripts are read today. Session
   sources sit behind one trait, so adding another is a single implementation.
 - **You need a real test suite.** Anchor's whole premise is that your tests
